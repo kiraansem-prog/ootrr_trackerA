@@ -4322,7 +4322,7 @@ function apMessage(ws, m, room, slot) {
       try { ws.close(); } catch (e) {} apPaint(); return;
     }
     ws.send(JSON.stringify([{ cmd: "GetDataPackage", games: Array.isArray(m.games) && m.games.length ? m.games : ["OOTRR"] },
-      { cmd: "Connect", password: room.pass || "", game: "OOTRR", name: slot, uuid: apUuid(),
+      { cmd: "Connect", password: room.pass || "", game: "Ocarina of Time Remake", name: slot, uuid: apUuid(),
         version: { major: 0, minor: 6, build: 7, class: "Version" }, items_handling: 7, tags: ["Tracker"], slot_data: false }]));
   } else if (m.cmd === "DataPackage" && m.data && m.data.games) {
     const g = m.data.games, own = g.OOTRR;
