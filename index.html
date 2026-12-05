@@ -6924,7 +6924,7 @@ function apMessage(ws, m, room, slot) {
     AP.names = new Map((m.players || []).map((p) => [p.slot, p.alias || p.name]));
     AP.games = new Map(Object.entries(m.slot_info || {}).map(([k, v]) => [+k, v && v.game]));
     const own = AP.games.get(m.slot);
-    if (own && own !== "Ocarina of Time Remake" { AP.state = "refused"; AP.want = false; AP.why = `"${slot}" plays ${own} in this room, not OOTRR. Check your slot name.`; try { ws.close(); } catch (e) {} apPaint(); return; }
+    if (own && own !== "Ocarina of Time Remake") { AP.state = "refused"; AP.want = false; AP.why = `"${slot}" plays ${own} in this room, not OOTRR. Check your slot name.`; try { ws.close(); } catch (e) {} apPaint(); return; }
     // the room's hints that involve this slot: read once, then sent again each time one is added or found
     const key = `_read_hints_${m.team}_${m.slot}`;
     ws.send(JSON.stringify([{ cmd: "Get", keys: [key] }, { cmd: "SetNotify", keys: [key] }]));
