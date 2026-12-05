@@ -6905,11 +6905,11 @@ function apMessage(ws, m, room, slot) {
       AP.state = "refused"; AP.want = false; AP.why = `This room is for another multiworld (seed ${m.seed_name}) than your loaded seed (${sn}). Check the address, or load this room's seed.`;
       try { ws.close(); } catch (e) {} apPaint(); return;
     }
-    ws.send(JSON.stringify([{ cmd: "GetDataPackage", games: Array.isArray(m.games) && m.games.length ? m.games : ["OOTRR"] },
-      { cmd: "Connect", password: room.pass || "", game: "OOTRR", name: slot, uuid: apUuid(),
+    ws.send(JSON.stringify([{ cmd: "GetDataPackage", games: Array.isArray(m.games) && m.games.length ? m.games 	: ["Ocarina of Time Remake"] },
+      { cmd: "Connect", password: room.pass || "", game: "Ocarina of Time Remake", name: slot, uuid: apUuid(),
         version: { major: 0, minor: 6, build: 7, class: "Version" }, items_handling: 7, tags: ["Tracker"], slot_data: false }]));
   } else if (m.cmd === "DataPackage" && m.data && m.data.games) {
-    const g = m.data.games, own = g.OOTRR;
+    const g = m.data.games, own = g["Ocarina of Time Remake"];
     AP.items = new Map(Object.entries(g).map(([name, d]) => [name, new Map(Object.entries(d.item_name_to_id || {}).map(([n, id]) => [+id, n]))]));
     if (own && own.location_name_to_id) {
       const ids = AP.ids || new Map();
@@ -6924,7 +6924,7 @@ function apMessage(ws, m, room, slot) {
     AP.names = new Map((m.players || []).map((p) => [p.slot, p.alias || p.name]));
     AP.games = new Map(Object.entries(m.slot_info || {}).map(([k, v]) => [+k, v && v.game]));
     const own = AP.games.get(m.slot);
-    if (own && own !== "OOTRR") { AP.state = "refused"; AP.want = false; AP.why = `"${slot}" plays ${own} in this room, not OOTRR. Check your slot name.`; try { ws.close(); } catch (e) {} apPaint(); return; }
+    if (own && own !== "Ocarina of Time Remake" { AP.state = "refused"; AP.want = false; AP.why = `"${slot}" plays ${own} in this room, not OOTRR. Check your slot name.`; try { ws.close(); } catch (e) {} apPaint(); return; }
     // the room's hints that involve this slot: read once, then sent again each time one is added or found
     const key = `_read_hints_${m.team}_${m.slot}`;
     ws.send(JSON.stringify([{ cmd: "Get", keys: [key] }, { cmd: "SetNotify", keys: [key] }]));
@@ -6961,7 +6961,7 @@ function apRun() { if (!apReady()) return; const w = AP.wait; AP.wait = []; w.fo
 function apVerify(ws, locs, slot) {
   if (!AP.items) { setTimeout(() => apVerify(ws, locs, slot), 200); return; }
   if (AP.ws !== ws) return;
-  const names = AP.items.get("OOTRR"), pl = S.seed.placements;
+  const names = AP.items.get("Ocarina of Time Remake"), pl = S.seed.placements;
   let same = 0, diff = 0;
   for (const x of locs) {
     const n = AP.ids && AP.ids.get(+x.location);
