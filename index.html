@@ -6905,16 +6905,53 @@ function apMessage(ws, m, room, slot) {
       AP.state = "refused"; AP.want = false; AP.why = `This room is for another multiworld (seed ${m.seed_name}) than your loaded seed (${sn}). Check the address, or load this room's seed.`;
       try { ws.close(); } catch (e) {} apPaint(); return;
     }
-    ws.send(JSON.stringify([{ cmd: "GetDataPackage", games: Array.isArray(m.games) && m.games.length ? m.games 	: ["Ocarina of Time Remake"] },
-      { cmd: "Connect", password: room.pass || "", game: "Ocarina of Time Remake", name: slot, uuid: apUuid(),
-        version: { major: 0, minor: 6, build: 7, class: "Version" }, items_handling: 7, tags: ["Tracker"], slot_data: false }]));
-  } else if (m.cmd === "DataPackage" && m.data && m.data.games) {
-    const g = m.data.games, own = g["Ocarina of Time Remake"];
-    AP.items = new Map(Object.entries(g).map(([name, d]) => [name, new Map(Object.entries(d.item_name_to_id || {}).map(([n, id]) => [+id, n]))]));
-    if (own && own.location_name_to_id) {
-      const ids = AP.ids || new Map();
-      for (const [n, id] of Object.entries(own.location_name_to_id)) ids.set(+id, n);
-      AP.ids = ids;
+ws.send(JSON.stringify([
+  {
+    cmd: "GetDataPackage",
+    games: Array.isArray(m.games) && m.games.length
+      ? m.games
+      : ["Ocarina of Time Remake"]
+  },
+  {
+    cmd: "Connect",
+    password: room.pass || "",
+    game: "Ocarina of Time Remake",
+    name: slot,
+    uuid: apUuid(),
+    version: { major: 0, minor: 6, build: 7, class: "Version" },
+    items_handling: 7,
+    tags: ["Tracker"],
+    slot_data: false
+  }
+]));
+} else if (m.cmd === "DataPackage" && m.data && m.data.games) {
+  const g = m.data.games;
+  const own = g["Ocarina of Time Remake"];
+
+  console.log(
+    "AP-LOCATIONS:",
+    Object.keys(own?.location_name_to_id || {}).filter(
+      n => /^(LLR|Lon Lon Ranch)/.test(n)
+    )
+  );
+
+  AP.items = new Map(
+    Object.entries(g).map(([name, d]) => [
+      name,
+      new Map(
+        Object.entries(d.item_name_to_id || {}).map(([n, id]) => [+id, n])
+      )
+    ])
+  );
+
+  if (own && own.location_name_to_id) {
+    const ids = AP.ids || new Map();
+
+    for (const [n, id] of Object.entries(own.location_name_to_id)) {
+      ids.set(+id, n);
+    }
+
+    AP.ids = ids;
     }
     apRun();
   } else if (m.cmd === "LocationInfo" && Array.isArray(m.locations)) {
